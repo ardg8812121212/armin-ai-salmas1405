@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Armin AI - هوش مصنوعی آموزشی ایرانی</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2396F3 0%, #FFFFFF 50%, #DA001E 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #2396F3, #DA001E);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .slogan {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .designer {
+            color: #2396F3;
+            font-weight: bold;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .tab-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #2396F3, #DA001E);
+            color: white;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(35, 150, 243, 0.3);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, #DA001E, #2396F3);
+            box-shadow: 0 5px 15px rgba(218, 0, 30, 0.3);
+        }
+
+        .content-area {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            min-height: 600px;
+        }
+
+        .chat-container {
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(248, 250, 252, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            animation: messageAppear 0.5s ease;
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            background: linear-gradient(45deg, #2396F3, #4FC3F7);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e1e5e9;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(35, 150, 243, 0.1);
+            color: #2396F3;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(35, 150, 243, 0.2);
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: #2396F3;
+        }
+
+        .send-btn {
+            padding: 15px 25px;
+            background: linear-gradient(45deg, #2396F3, #DA001E);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .expert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .expert-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .expert-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .expert-card.math { border-color: #FF6B35; }
+        .expert-card.physics { border-color: #4A90E2; }
+        .expert-card.chemistry { border-color: #7ED321; }
+        .expert-card.programming { border-color: #BD10E0; }
+        .expert-card.counseling { border-color: #F5A623; }
+
+        .expert-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .expert-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #2396F3;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(35, 150, 243, 0.05);
+        }
+
+        .file-upload-area:hover {
+            background: rgba(35, 150, 243, 0.1);
+            border-color: #DA001E;
+        }
+
+        .file-upload-area.dragover {
+            background: rgba(218, 0, 30, 0.1);
+            border-color: #DA001E;
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            color: #2396F3;
+            margin-bottom: 20px;
+        }
+
+        .settings-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .setting-item {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .setting-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .setting-select, .setting-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        .content-creator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .creator-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .creator-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+
+        .creator-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #2396F3, #DA001E);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .creator-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            max-width: 400px;
+            animation: notificationSlide 0.5s ease;
+        }
+
+        @keyframes notificationSlide {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.error {
+            border-left: 5px solid #DA001E;
+        }
+
+        .notification.success {
+            border-left: 5px solid #7ED321;
+        }
+
+        .notification-close {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .math-formula {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+        }
+
+        .code-block {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .step-explanation {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #2396F3;
+        }
+
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2396F3;
+        }
+
+        .edit-message {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .edit-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #e1e5e9;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .edit-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .response-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .control-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            background: #2396F3;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+
+        .control-btn:hover {
+            background: #1976D2;
+        }
+
+        .search-results {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .search-link {
+            color: #2396F3;
+            text-decoration: none;
+        }
+
+        .search-link:hover {
+            text-decoration: underline;
+        }
+
+        .file-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .file-item {
+            background: rgba(35, 150, 243, 0.1);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .tab-buttons {
+                flex-direction: row;
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+
+            .tab-btn {
+                flex-shrink: 0;
+                min-width: 150px;
+            }
+
+            .expert-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content-creator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #2396F3, #DA001E);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, #DA001E, #2396F3);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Main App Component
+        function App() {
+            const [activeTab, setActiveTab] = useState('chat');
+            const [notifications, setNotifications] = useState([]);
+            const [settings, setSettings] = useState({
+                model: 'gemini-2.5-flash',
+                temperature: 0.7,
+                creativity: 50
+            });
+
+            useEffect(() => {
+                // Load settings from localStorage
+                const savedSettings = localStorage.getItem('arminAISettings');
+                if (savedSettings) {
+                    setSettings(JSON.parse(savedSettings));
+                }
+            }, []);
+
+            const updateSettings = (newSettings) => {
+                const updated = { ...settings, ...newSettings };
+                setSettings(updated);
+                localStorage.setItem('arminAISettings', JSON.stringify(updated));
+            };
+
+            const addNotification = (type, message) => {
+                const id = Date.now();
+                setNotifications(prev => [...prev, { id, type, message }]);
+                setTimeout(() => {
+                    setNotifications(prev => prev.filter(n => n.id !== id));
+                }, 5000);
+            };
+
+            return (
+                <div className="container">
+                    <Header />
+                    <div className="main-content">
+                        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+                        <ContentArea
+                            activeTab={activeTab}
+                            settings={settings}
+                            updateSettings={updateSettings}
+                            addNotification={addNotification}
+                        />
+                    </div>
+                    <Notifications notifications={notifications} setNotifications={setNotifications} />
+                </div>
+            );
+        }
+
+        // Header Component
+        function Header() {
+            return (
+                <div className="header">
+                    <div className="logo">آرمین AI</div>
+                    <div className="slogan">آموزش هوشمند برای ذهن‌های ایرانی</div>
+                    <div className="designer">طراحی شده توسط: آرمین دهقان</div>
+                </div>
+            );
+        }
+
+        // Sidebar Component
+        function Sidebar({ activeTab, setActiveTab }) {
+            const tabs = [
+                { id: 'chat', label: 'چت با آرمین', icon: 'fas fa-comments' },
+                { id: 'expert', label: 'دستیار متخصص', icon: 'fas fa-user-graduate' },
+                { id: 'file', label: 'پرسش از فایل', icon: 'fas fa-file-alt' },
+                { id: 'creator', label: 'ساخت محتوا', icon: 'fas fa-magic' },
+                { id: 'settings', label: 'تنظیمات', icon: 'fas fa-cog' }
+            ];
+
+            return (
+                <div className="sidebar">
+                    <div className="tab-buttons">
+                        {tabs.map(tab => (
+                            <button
+                                key={tab.id}
+                                className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+                                onClick={() => setActiveTab(tab.id)}
+                            >
+                                <i className={tab.icon}></i>
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Content Area Component
+        function ContentArea({ activeTab, settings, updateSettings, addNotification }) {
+            switch (activeTab) {
+                case 'chat':
+                    return <ChatInterface settings={settings} addNotification={addNotification} />;
+                case 'expert':
+                    return <ExpertAssistant settings={settings} addNotification={addNotification} />;
+                case 'file':
+                    return <FileAnalyzer settings={settings} addNotification={addNotification} />;
+                case 'creator':
+                    return <ContentCreator settings={settings} addNotification={addNotification} />;
+                case 'settings':
+                    return <Settings settings={settings} updateSettings={updateSettings} addNotification={addNotification} />;
+                default:
+                    return <ChatInterface settings={settings} addNotification={addNotification} />;
+            }
+        }
+
+        // Chat Interface Component
+        function ChatInterface({ settings, addNotification }) {
+            const [messages, setMessages] = useState([
+                {
+                    id: 1,
+                    type: 'bot',
+                    content: 'سلام! من آرمین AI هستم، دستیار آموزشی هوشمند شما. چگونه می‌توانم کمکتان کنم؟',
+                    timestamp: new Date()
+                }
+            ]);
+            const [inputValue, setInputValue] = useState('');
+            const [isLoading, setIsLoading] = useState(false);
+            const [editingMessage, setEditingMessage] = useState(null);
+            const [isGenerating, setIsGenerating] = useState(false);
+            const messagesEndRef = useRef(null);
+
+            const scrollToBottom = () => {
+                messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+            };
+
+            useEffect(() => {
+                scrollToBottom();
+            }, [messages]);
+
+            const sendMessage = async (content = inputValue) => {
+                if (!content.trim()) return;
+
+                const userMessage = {
+                    id: Date.now(),
+                    type: 'user',
+                    content: content,
+                    timestamp: new Date()
+                };
+
+                setMessages(prev => [...prev, userMessage]);
+                setInputValue('');
+                setIsLoading(true);
+                setIsGenerating(true);
+
+                try {
+                    const response = await generateResponse(content, settings);
+                    const botMessage = {
+                        id: Date.now() + 1,
+                        type: 'bot',
+                        content: response,
+                        timestamp: new Date(),
+                        hasSteps: true,
+                        hasCode: response.includes('```'),
+                        hasMath: response.includes('$') || response.includes('\\')
+                    };
+
+                    setMessages(prev => [...prev, botMessage]);
+                } catch (error) {
+                    console.error('Error:', error);
+                    addNotification('error', 'خطا در ارتباط با سرور. لطفا دوباره تلاش کنید.');
+                } finally {
+                    setIsLoading(false);
+                    setIsGenerating(false);
+                }
+            };
+
+            const generateResponse = async (message, settings) => {
+                // Simulate API call - replace with actual Gemini API
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Check if Google search is needed
+                if (message.includes('جستجو') || message.includes('search') || !message.includes('آموزش')) {
+                    const searchResults = await performGoogleSearch(message);
+                    return `پاسخ شما: ${message}\n\nنتایج جستجو:\n${searchResults}`;
+                }
+
+                // Generate educational response
+                return generateEducationalResponse(message);
+            };
+
+            const performGoogleSearch = async (query) => {
+                // Simulate Google search - replace with actual implementation
+                return `نتایج جستجو برای "${query}":\n\n1. [لینک 1](https://example.com/1) - توضیح نتیجه اول\n2. [لینک 2](https://example.com/2) - توضیح نتیجه دوم`;
+            };
+
+            const generateEducationalResponse = (message) => {
+                if (message.includes('ریاضی')) {
+                    return `\\( \\frac{d}{dx}[x^2] = 2x \\)\n\n**مرحله ۱:** مفهوم مشتق\n**مرحله ۲:** قاعده توان\n**مرحله ۳:** اعمال قاعده\n\n\`\`\`python\nx = 5\nresult = 2 * x\nprint(f"مشتق x^2 در نقطه {x} برابر است با {result}")\`\`\``;
+                }
+
+                return `پاسخ آموزشی برای: ${message}\n\nاین یک پاسخ نمونه است. در نسخه واقعی، از API Gemini استفاده خواهد شد.`;
+            };
+
+            const editMessage = (messageId, newContent) => {
+                setMessages(prev => prev.map(msg =>
+                    msg.id === messageId ? { ...msg, content: newContent } : msg
+                ));
+                setEditingMessage(null);
+                // Resend the edited message
+                sendMessage(newContent);
+            };
+
+            const showSteps = (messageId) => {
+                const steps = [
+                    'مرحله ۱: تحلیل مسئله',
+                    'مرحله ۲: انتخاب روش حل',
+                    'مرحله ۳: اجرای محاسبات',
+                    'مرحله ۴: بررسی نتیجه'
+                ];
+
+                const stepMessage = {
+                    id: Date.now() + 2,
+                    type: 'bot',
+                    content: `**مراحل حل مسئله:**\n\n${steps.map((step, i) => `${i + 1}. ${step}`).join('\n')}`,
+                    timestamp: new Date(),
+                    isStepExplanation: true
+                };
+
+                setMessages(prev => [...prev, stepMessage]);
+            };
+
+            const cancelGeneration = () => {
+                setIsGenerating(false);
+                addNotification('info', 'تولید پاسخ متوقف شد.');
+            };
+
+            return (
+                <div className="content-area">
+                    <h2>چت با آرمین</h2>
+                    <div className="chat-container">
+                        <div className="messages">
+                            {messages.map(message => (
+                                <div key={message.id} className={`message ${message.type}`}>
+                                    <div dangerouslySetInnerHTML={{ __html: formatMessage(message.content) }} />
+                                    {message.type === 'user' && (
+                                        <div className="message-actions">
+                                            <button
+                                                className="action-btn"
+                                                onClick={() => setEditingMessage(message.id)}
+                                            >
+                                                ویرایش
+                                            </button>
+                                        </div>
+                                    )}
+                                    {message.type === 'bot' && message.hasSteps && (
+                                        <div className="message-actions">
+                                            <button
+                                                className="action-btn"
+                                                onClick={() => showSteps(message.id)}
+                                            >
+                                                نمایش مراحل
+                                            </button>
+                                            {message.hasCode && (
+                                                <button className="action-btn">توضیح کد</button>
+                                            )}
+                                            <button className="action-btn">نمایش جزئیات</button>
+                                        </div>
+                                    )}
+                                    {editingMessage === message.id && (
+                                        <div className="edit-message">
+                                            <input
+                                                type="text"
+                                                className="edit-input"
+                                                defaultValue={message.content}
+                                                onKeyPress={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        editMessage(message.id, e.target.value);
+                                                    }
+                                                }}
+                                            />
+                                            <div className="edit-buttons">
+                                                <button
+                                                    className="action-btn"
+                                                    onClick={(e) => editMessage(message.id, e.target.previousElementSibling.value)}
+                                                >
+                                                    ذخیره
+                                                </button>
+                                                <button
+                                                    className="action-btn"
+                                                    onClick={() => setEditingMessage(null)}
+                                                >
+                                                    لغو
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                            {isLoading && (
+                                <div className="message bot">
+                                    <div className="loading"></div> در حال فکر کردن...
+                                </div>
+                            )}
+                            {isGenerating && (
+                                <div className="response-controls">
+                                    <button className="control-btn" onClick={cancelGeneration}>
+                                        لغو
+                                    </button>
+                                    <button className="control-btn">مکث</button>
+                                </div>
+                            )}
+                            <div ref={messagesEndRef} />
+                        </div>
+                        <div className="input-area">
+                            <input
+                                type="text"
+                                className="message-input"
+                                placeholder="پیام خود را تایپ کنید..."
+                                value={inputValue}
+                                onChange={(e) => setInputValue(e.target.value)}
+                                onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+                            />
+                            <button
+                                className="send-btn"
+                                onClick={() => sendMessage()}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? <div className="loading"></div> : 'ارسال'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Expert Assistant Component
+        function ExpertAssistant({ settings, addNotification }) {
+            const experts = [
+                {
+                    id: 'math',
+                    title: 'ریاضی‌دان',
+                    icon: 'fas fa-calculator',
+                    color: 'math',
+                    description: 'حل مسائل ریاضی، جبر، هندسه، حسابان'
+                },
+                {
+                    id: 'physics',
+                    title: 'فیزیک‌دان',
+                    icon: 'fas fa-atom',
+                    color: 'physics',
+                    description: 'فیزیک کلاسیک، مدرن، مکانیک، الکترومغناطیس'
+                },
+                {
+                    id: 'chemistry',
+                    title: 'شیمی‌دان',
+                    icon: 'fas fa-flask',
+                    color: 'chemistry',
+                    description: 'شیمی آلی، معدنی، تجزیه، ترمودینامیک'
+                },
+                {
+                    id: 'programming',
+                    title: 'برنامه‌نویس',
+                    icon: 'fas fa-code',
+                    color: 'programming',
+                    description: 'پایتون، وب، شبکه، هوش مصنوعی'
+                },
+                {
+                    id: 'counseling',
+                    title: 'مشاور تحصیلی',
+                    icon: 'fas fa-brain',
+                    color: 'counseling',
+                    description: 'برنامه‌ریزی، انگیزش، مدیریت زمان'
+                }
+            ];
+
+            const [selectedExpert, setSelectedExpert] = useState(null);
+            const [chatMessages, setChatMessages] = useState([]);
+            const [inputValue, setInputValue] = useState('');
+            const [isLoading, setIsLoading] = useState(false);
+
+            const startExpertChat = (expert) => {
+                setSelectedExpert(expert);
+                setChatMessages([
+                    {
+                        id: 1,
+                        type: 'bot',
+                        content: `سلام! من ${expert.title} متخصص هستم. چگونه می‌توانم در ${expert.description} کمکتان کنم؟`,
+                        timestamp: new Date()
+                    }
+                ]);
+            };
+
+            const sendExpertMessage = async () => {
+                if (!inputValue.trim()) return;
+
+                const userMessage = {
+                    id: Date.now(),
+                    type: 'user',
+                    content: inputValue,
+                    timestamp: new Date()
+                };
+
+                setChatMessages(prev => [...prev, userMessage]);
+                setInputValue('');
+                setIsLoading(true);
+
+                try {
+                    const response = await generateExpertResponse(inputValue, selectedExpert.id, settings);
+                    const botMessage = {
+                        id: Date.now() + 1,
+                        type: 'bot',
+                        content: response,
+                        timestamp: new Date(),
+                        hasSteps: true,
+                        hasImages: response.includes('[تصویر]'),
+                        hasFormulas: response.includes('$') || response.includes('\\')
+                    };
+
+                    setChatMessages(prev => [...prev, botMessage]);
+                } catch (error) {
+                    addNotification('error', 'خطا در دریافت پاسخ متخصص');
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            const generateExpertResponse = async (message, expertType, settings) => {
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                switch (expertType) {
+                    case 'math':
+                        return `\\( ax^2 + bx + c = 0 \\)\n\n**راه حل معادله درجه دو:**\n\n[تصویر: نمودار تابع درجه دو]\n\n**گام ۱:** ضریب‌ها را شناسایی کنید\n**گام ۲:** دلتا را محاسبه کنید: \\( \\Delta = b^2 - 4ac \\)\n**گام ۳:** ریشه‌ها را بیابید\n\n\`\`\`python\ndef solve_quadratic(a, b, c):\n    delta = b**2 - 4*a*c\n    if delta > 0:\n        x1 = (-b + delta**0.5) / (2*a)\n        x2 = (-b - delta**0.5) / (2*a)\n        return f"ریشه‌ها: {x1}, {x2}"\n    return "معادله ریشه حقیقی ندارد"\`\`\``;
+
+                    case 'physics':
+                        return `**قانون دوم نیوتن:** \\( F = ma \\)\n\n[تصویر: نمودار نیرو]\n\n**گام ۱:** نیروها را شناسایی کنید\n**گام ۲:** جرم را تعیین کنید\n**گام ۳:** شتاب را محاسبه کنید\n\n**مثال:** یک جسم ۲ کیلوگرمی تحت نیروی ۱۰ نیوتن قرار دارد. شتاب برابر است با:\n\\( a = \\frac{F}{m} = \\frac{10}{2} = 5 \\frac{m}{s^2} \\)`;
+
+                    case 'chemistry':
+                        return `**واکنش ترسیب:** \\( AgNO_3 + NaCl \\rightarrow AgCl + NaNO_3 \\)\n\n[تصویر: ساختار مولکولی]\n\n**گام ۱:** ترکیبات را بنویسید\n**گام ۲:** بار یون‌ها را بررسی کنید\n**گام ۳:** محصول ترسیب را شناسایی کنید\n\n**توضیح:** نقره کلرید (AgCl) در آب نامحلول است.`;
+
+                    case 'programming':
+                        return `**الگوریتم مرتب‌سازی حبابی:**\n\n\`\`\`python\ndef bubble_sort(arr):\n    n = len(arr)\n    for i in range(n):\n        for j in range(0, n-i-1):\n            if arr[j] > arr[j+1]:\n                arr[j], arr[j+1] = arr[j+1], arr[j]\n    return arr\n\n# مثال استفاده\nnumbers = [64, 34, 25, 12, 22, 11, 90]\nprint(bubble_sort(numbers))\`\`\`\n\n**توضیح کد:**\n- در هر گذر، بزرگترین عنصر به انتها می‌رود\n- تعداد گذرها برابر n-1 است\n- زمان اجرا: O(n²)`;
+
+                    case 'counseling':
+                        return `**برنامه‌ریزی هفتگی برای کنکور:**\n\n[تصویر: برنامه زمانی نمونه]\n\n**نکات کلیدی:**\n۱. روزانه ۸-۱۰ ساعت مطالعه\n۲. استراحت ۴۵ دقیقه‌ای هر ۹۰ دقیقه\n۳. مرور هفتگی مطالب\n۴. آزمون‌های تمرینی\n\n**انگیزش:** هر روز پیشرفت کنید، نتیجه نهایی مهم است!`;
+
+                    default:
+                        return `پاسخ تخصصی برای: ${message}`;
+                }
+            };
+
+            if (selectedExpert) {
+                return (
+                    <div className="content-area">
+                        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '20px' }}>
+                            <button
+                                className="action-btn"
+                                onClick={() => setSelectedExpert(null)}
+                                style={{ marginLeft: '10px' }}
+                            >
+                                ← بازگشت
+                            </button>
+                            <h2>{selectedExpert.title} متخصص</h2>
+                        </div>
+
+                        <div className="chat-container">
+                            <div className="messages">
+                                {chatMessages.map(message => (
+                                    <div key={message.id} className={`message ${message.type}`}>
+                                        <div dangerouslySetInnerHTML={{ __html: formatMessage(message.content) }} />
+                                        {message.type === 'bot' && message.hasSteps && (
+                                            <div className="message-actions">
+                                                <button className="action-btn" onClick={() => showExpertSteps(message.id)}>
+                                                    نمایش مراحل
+                                                </button>
+                                                {message.hasImages && (
+                                                    <button className="action-btn">با تصویر</button>
+                                                )}
+                                                {message.hasFormulas && (
+                                                    <button className="action-btn">فرمول‌ها</button>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                                {isLoading && (
+                                    <div className="message bot">
+                                        <div className="loading"></div> در حال تحلیل مسئله...
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="input-area">
+                                <input
+                                    type="text"
+                                    className="message-input"
+                                    placeholder={`سوال خود را از ${selectedExpert.title} بپرسید...`}
+                                    value={inputValue}
+                                    onChange={(e) => setInputValue(e.target.value)}
+                                    onKeyPress={(e) => e.key === 'Enter' && sendExpertMessage()}
+                                />
+                                <button
+                                    className="send-btn"
+                                    onClick={sendExpertMessage}
+                                    disabled={isLoading}
+                                >
+                                    ارسال
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="content-area">
+                    <h2>دستیار متخصص</h2>
+                    <div className="expert-grid">
+                        {experts.map(expert => (
+                            <div
+                                key={expert.id}
+                                className={`expert-card ${expert.color}`}
+                                onClick={() => startExpertChat(expert)}
+                            >
+                                <div className={`expert-icon ${expert.color}`}>
+                                    <i className={expert.icon}></i>
+                                </div>
+                                <div className="expert-title">{expert.title}</div>
+                                <div>{expert.description}</div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // File Analyzer Component
+        function FileAnalyzer({ settings, addNotification }) {
+            const [uploadedFiles, setUploadedFiles] = useState([]);
+            const [chatMessages, setChatMessages] = useState([]);
+            const [inputValue, setInputValue] = useState('');
+            const [isLoading, setIsLoading] = useState(false);
+            const fileInputRef = useRef(null);
+
+            const handleFileUpload = (event) => {
+                const files = Array.from(event.target.files);
+                const validFiles = files.filter(file =>
+                    ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                     'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                     'text/csv', 'application/json', 'text/plain', 'application/vnd.ms-powerpoint',
+                     'application/vnd.openxmlformats-officedocument.presentationml.presentation'].includes(file.type) ||
+                    file.name.endsWith('.pdf') || file.name.endsWith('.docx') || file.name.endsWith('.xlsx') ||
+                    file.name.endsWith('.csv') || file.name.endsWith('.json')
+                );
+
+                if (validFiles.length !== files.length) {
+                    addNotification('error', 'بعضی فایل‌ها دارای فرمت نامعتبر هستند.');
+                }
+
+                setUploadedFiles(prev => [...prev, ...validFiles.map(file => ({
+                    id: Date.now() + Math.random(),
+                    file: file,
+                    content: null,
+                    type: getFileType(file)
+                }))]);
+
+                // Simulate file reading
+                validFiles.forEach(file => {
+                    readFileContent(file);
+                });
+            };
+
+            const getFileType = (file) => {
+                if (file.type.includes('pdf') || file.name.endsWith('.pdf')) return 'pdf';
+                if (file.type.includes('word') || file.name.endsWith('.docx')) return 'word';
+                if (file.type.includes('excel') || file.name.endsWith('.xlsx')) return 'excel';
+                if (file.type.includes('powerpoint') || file.name.endsWith('.pptx')) return 'powerpoint';
+                if (file.type.includes('csv') || file.name.endsWith('.csv')) return 'csv';
+                if (file.type.includes('json') || file.name.endsWith('.json')) return 'json';
+                return 'text';
+            };
+
+            const readFileContent = async (file) => {
+                // Simulate file reading - in real implementation, use appropriate libraries
+                const mockContent = `محتوای فایل ${file.name} - این یک شبیه‌سازی است. در نسخه واقعی، محتوای واقعی فایل خوانده می‌شود.`;
+                setUploadedFiles(prev => prev.map(f =>
+                    f.file === file ? { ...f, content: mockContent } : f
+                ));
+            };
+
+            const sendFileQuestion = async () => {
+                if (!inputValue.trim() || uploadedFiles.length === 0) return;
+
+                const userMessage = {
+                    id: Date.now(),
+                    type: 'user',
+                    content: inputValue,
+                    timestamp: new Date()
+                };
+
+                setChatMessages(prev => [...prev, userMessage]);
+                setInputValue('');
+                setIsLoading(true);
+
+                try {
+                    const response = await analyzeFiles(inputValue, uploadedFiles, settings);
+                    const botMessage = {
+                        id: Date.now() + 1,
+                        type: 'bot',
+                        content: response,
+                        timestamp: new Date()
+                    };
+
+                    setChatMessages(prev => [...prev, botMessage]);
+                } catch (error) {
+                    addNotification('error', 'خطا در تحلیل فایل');
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            const analyzeFiles = async (question, files, settings) => {
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Simulate file analysis
+                const fileContents = files.map(f => f.content).join('\n');
+                return `تحلیل فایل‌ها برای سوال: "${question}"\n\nبر اساس محتوای فایل‌های آپلود شده:\n\n${fileContents}\n\n**پاسخ:** این یک تحلیل نمونه است. در نسخه واقعی، از هوش مصنوعی برای تحلیل محتوای فایل‌ها استفاده می‌شود.`;
+            };
+
+            const removeFile = (fileId) => {
+                setUploadedFiles(prev => prev.filter(f => f.id !== fileId));
+            };
+
+            return (
+                <div className="content-area">
+                    <h2>پرسش از فایل</h2>
+
+                    <div
+                        className="file-upload-area"
+                        onClick={() => fileInputRef.current.click()}
+                        onDrop={(e) => {
+                            e.preventDefault();
+                            handleFileUpload({ target: { files: e.dataTransfer.files } });
+                        }}
+                        onDragOver={(e) => {
+                            e.preventDefault();
+                            e.currentTarget.classList.add('dragover');
+                        }}
+                        onDragLeave={(e) => {
+                            e.currentTarget.classList.remove('dragover');
+                        }}
+                    >
+                        <div className="upload-icon">
+                            <i className="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <p>فایل‌های خود را اینجا رها کنید یا کلیک کنید</p>
+                        <p style={{ fontSize: '0.9em', color: '#666' }}>
+                            پشتیبانی از: PDF, Word, Excel, PowerPoint, CSV, JSON
+                        </p>
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            multiple
+                            accept=".pdf,.docx,.xlsx,.pptx,.csv,.json,.txt"
+                            onChange={handleFileUpload}
+                            style={{ display: 'none' }}
+                        />
+                    </div>
+
+                    {uploadedFiles.length > 0 && (
+                        <div style={{ marginTop: '20px' }}>
+                            <h3>فایل‌های آپلود شده:</h3>
+                            <div className="file-list">
+                                {uploadedFiles.map(file => (
+                                    <div key={file.id} className="file-item">
+                                        <i className={`fas fa-file-${file.type}`}></i>
+                                        {file.file.name}
+                                        <button
+                                            onClick={() => removeFile(file.id)}
+                                            style={{
+                                                marginRight: '5px',
+                                                background: 'none',
+                                                border: 'none',
+                                                color: '#DA001E',
+                                                cursor: 'pointer'
+                                            }}
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {uploadedFiles.length > 0 && (
+                        <div className="chat-container" style={{ marginTop: '30px' }}>
+                            <div className="messages">
+                                {chatMessages.map(message => (
+                                    <div key={message.id} className={`message ${message.type}`}>
+                                        <div dangerouslySetInnerHTML={{ __html: formatMessage(message.content) }} />
+                                    </div>
+                                ))}
+                                {isLoading && (
+                                    <div className="message bot">
+                                        <div className="loading"></div> در حال تحلیل فایل‌ها...
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="input-area">
+                                <input
+                                    type="text"
+                                    className="message-input"
+                                    placeholder="سوال خود را درباره فایل‌ها بپرسید..."
+                                    value={inputValue}
+                                    onChange={(e) => setInputValue(e.target.value)}
+                                    onKeyPress={(e) => e.key === 'Enter' && sendFileQuestion()}
+                                />
+                                <button
+                                    className="send-btn"
+                                    onClick={sendFileQuestion}
+                                    disabled={isLoading}
+                                >
+                                    پرسش
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Content Creator Component
+        function ContentCreator({ settings, addNotification }) {
+            const [creatorType, setCreatorType] = useState('');
+            const [inputValue, setInputValue] = useState('');
+            const [isGenerating, setIsGenerating] = useState(false);
+            const [generatedContent, setGeneratedContent] = useState(null);
+
+            const creators = [
+                { id: 'image', title: 'ساخت تصویر', icon: 'fas fa-image', description: 'تولید تصویر با سبک نانو بنانا' },
+                { id: 'pdf', title: 'ساخت PDF', icon: 'fas fa-file-pdf', description: 'ایجاد فایل PDF آموزشی' },
+                { id: 'powerpoint', title: 'ساخت پاورپوینت', icon: 'fas fa-file-powerpoint', description: 'اسلایدهای آموزشی' },
+                { id: 'word', title: 'ساخت ورد', icon: 'fas fa-file-word', description: 'نوشته‌های آموزشی' },
+                { id: 'excel', title: 'ساخت اکسل', icon: 'fas fa-file-excel', description: 'جداول و داده‌ها' },
+                { id: 'website', title: 'ساخت وب‌سایت', icon: 'fas fa-globe', description: 'صفحات وب ساده' },
+                { id: 'app', title: 'ساخت اپلیکیشن', icon: 'fas fa-mobile-alt', description: 'کدهای برنامه‌نویسی' }
+            ];
+
+            const generateContent = async () => {
+                if (!inputValue.trim()) return;
+
+                setIsGenerating(true);
+
+                try {
+                    const result = await createContent(creatorType, inputValue, settings);
+                    setGeneratedContent(result);
+                } catch (error) {
+                    addNotification('error', 'خطا در تولید محتوا');
+                } finally {
+                    setIsGenerating(false);
+                }
+            };
+
+            const createContent = async (type, prompt, settings) => {
+                await new Promise(resolve => setTimeout(resolve, 3000));
+
+                switch (type) {
+                    case 'image':
+                        return {
+                            type: 'image',
+                            url: 'https://via.placeholder.com/400x300?text=Generated+Image',
+                            description: `تصویر تولید شده برای: ${prompt}`,
+                            style: 'نانو بنانا'
+                        };
+
+                    case 'pdf':
+                        return {
+                            type: 'pdf',
+                            content: `محتوای PDF برای: ${prompt}\n\nاین یک فایل PDF نمونه است.`,
+                            filename: 'generated-content.pdf'
+                        };
+
+                    case 'powerpoint':
+                        return {
+                            type: 'powerpoint',
+                            slides: [
+                                { title: 'اسلاید ۱', content: prompt },
+                                { title: 'اسلاید ۲', content: 'محتوای آموزشی' }
+                            ],
+                            filename: 'presentation.pptx'
+                        };
+
+                    case 'word':
+                        return {
+                            type: 'word',
+                            content: `نوشته آموزشی:\n\n${prompt}\n\nاین یک فایل ورد نمونه است.`,
+                            filename: 'document.docx'
+                        };
+
+                    case 'excel':
+                        return {
+                            type: 'excel',
+                            data: [['ستون ۱', 'ستون ۲'], ['داده ۱', 'داده ۲']],
+                            filename: 'spreadsheet.xlsx'
+                        };
+
+                    case 'website':
+                        return {
+                            type: 'website',
+                            html: `<!DOCTYPE html><html><head><title>وب‌سایت تولید شده</title></head><body><h1>${prompt}</h1><p>وب‌سایت نمونه</p></body></html>`,
+                            css: 'body { font-family: Arial; }',
+                            js: 'console.log("Hello World");'
+                        };
+
+                    case 'app':
+                        return {
+                            type: 'app',
+                            code: `// کد برنامه‌نویسی تولید شده\nconsole.log('${prompt}');\n\nfunction main() {\n    console.log('اپلیکیشن نمونه');\n}`,
+                            language: 'JavaScript'
+                        };
+
+                    default:
+                        return { type: 'text', content: `محتوای تولید شده برای: ${prompt}` };
+                }
+            };
+
+            const downloadContent = (content) => {
+                // Simulate download
+                addNotification('success', `فایل ${content.filename || 'تولیدی'} آماده دانلود است.`);
+            };
+
+            if (creatorType) {
+                return (
+                    <div className="content-area">
+                        <div style={{ display: 'flex', alignItems: 'center', marginBottom: '20px' }}>
+                            <button
+                                className="action-btn"
+                                onClick={() => {
+                                    setCreatorType('');
+                                    setGeneratedContent(null);
+                                }}
+                                style={{ marginLeft: '10px' }}
+                            >
+                                ← بازگشت
+                            </button>
+                            <h2>{creators.find(c => c.id === creatorType).title}</h2>
+                        </div>
+
+                        {!generatedContent ? (
+                            <div>
+                                <textarea
+                                    className="creator-input"
+                                    placeholder={`توضیحات خود را برای ${creators.find(c => c.id === creatorType).title.toLowerCase()} وارد کنید...`}
+                                    value={inputValue}
+                                    onChange={(e) => setInputValue(e.target.value)}
+                                    rows="5"
+                                />
+                                <button
+                                    className="creator-btn"
+                                    onClick={generateContent}
+                                    disabled={isGenerating}
+                                >
+                                    {isGenerating ? <><div className="loading"></div> در حال تولید...</> : 'تولید محتوا'}
+                                </button>
+                            </div>
+                        ) : (
+                            <div>
+                                <h3>محتوای تولید شده:</h3>
+                                {generatedContent.type === 'image' && (
+                                    <div>
+                                        <img
+                                            src={generatedContent.url}
+                                            alt={generatedContent.description}
+                                            className="image-preview"
+                                        />
+                                        <p>{generatedContent.description}</p>
+                                    </div>
+                                )}
+
+                                {generatedContent.type === 'pdf' && (
+                                    <div>
+                                        <div className="code-block">{generatedContent.content}</div>
+                                        <button
+                                            className="creator-btn"
+                                            onClick={() => downloadContent(generatedContent)}
+                                        >
+                                            دانلود PDF
+                                        </button>
+                                    </div>
+                                )}
+
+                                {generatedContent.type === 'powerpoint' && (
+                                    <div>
+                                        {generatedContent.slides.map((slide, i) => (
+                                            <div key={i} style={{ marginBottom: '20px', padding: '15px', background: 'rgba(35, 150, 243, 0.1)', borderRadius: '10px' }}>
+                                                <h4>{slide.title}</h4>
+                                                <p>{slide.content}</p>
+                                            </div>
+                                        ))}
+                                        <button
+                                            className="creator-btn"
+                                            onClick={() => downloadContent(generatedContent)}
+                                        >
+                                            دانلود پاورپوینت
+                                        </button>
+                                    </div>
+                                )}
+
+                                {generatedContent.type === 'word' && (
+                                    <div>
+                                        <div className="code-block">{generatedContent.content}</div>
+                                        <button
+                                            className="creator-btn"
+                                            onClick={() => downloadContent(generatedContent)}
+                                        >
+                                            دانلود ورد
+                                        </button>
+                                    </div>
+                                )}
+
+                                {generatedContent.type === 'excel' && (
+                                    <div>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '20px' }}>
+                                            <tbody>
+                                                {generatedContent.data.map((row, i) => (
+                                                    <tr key={i}>
+                                                        {row.map((cell, j) => (
+                                                            <td key={j} style={{ border: '1px solid #ddd', padding: '8px' }}>
+                                                                {cell}
+                                                            </td>
+                                                        ))}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                        <button
+                                            className="creator-btn"
+                                            onClick={() => downloadContent(generatedContent)}
+                                        >
+                                            دانلود اکسل
+                                        </button>
+                                    </div>
+                                )}
+
+                                {generatedContent.type === 'website' && (
+                                    <div>
+                                        <h4>HTML:</h4>
+                                        <div className="code-block">{generatedContent.html}</div>
+                                        <h4>CSS:</h4>
+                                        <div className="code-block">{generatedContent.css}</div>
+                                        <h4>JavaScript:</h4>
+                                        <div className="code-block">{generatedContent.js}</div>
+                                        <button
+                                            className="creator-btn"
+                                            onClick={() => downloadContent(generatedContent)}
+                                        >
+                                            دانلود وب‌سایت
+                                        </button>
+                                    </div>
+                                )}
+
+                                {generatedContent.type === 'app' && (
+                                    <div>
+                                        <h4>{generatedContent.language}:</h4>
+                                        <div className="code-block">{generatedContent.code}</div>
+                                        <button
+                                            className="creator-btn"
+                                            onClick={() => downloadContent(generatedContent)}
+                                        >
+                                            دانلود کد
+                                        </button>
+                                    </div>
+                                )}
+
+                                <button
+                                    className="creator-btn"
+                                    onClick={() => setGeneratedContent(null)}
+                                    style={{ marginTop: '20px', background: '#666' }}
+                                >
+                                    تولید مجدد
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                );
+            }
+
+            return (
+                <div className="content-area">
+                    <h2>ساخت محتوا</h2>
+                    <div className="content-creator-grid">
+                        {creators.map(creator => (
+                            <div
+                                key={creator.id}
+                                className="creator-card"
+                                onClick={() => setCreatorType(creator.id)}
+                            >
+                                <div style={{ fontSize: '3em', marginBottom: '15px', color: '#2396F3' }}>
+                                    <i className={creator.icon}></i>
+                                </div>
+                                <div style={{ fontSize: '1.2em', fontWeight: 'bold', marginBottom: '10px' }}>
+                                    {creator.title}
+                                </div>
+                                <div>{creator.description}</div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Settings Component
+        function Settings({ settings, updateSettings, addNotification }) {
+            const models = [
+                { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash' },
+                { value: 'gemini-pro', label: 'Gemini Pro' },
+                { value: 'gemini-pro-vision', label: 'Gemini Pro Vision' }
+            ];
+
+            const professions = [
+                'معلم',
+                'پزشک',
+                'مهندس نرم‌افزار',
+                'مهندس سخت‌افزار',
+                'کشاورز',
+                'تحلیل‌گر داده',
+                'کارآفرین',
+                'وکیل',
+                'معمار',
+                'طراح گرافیک'
+            ];
+
+            return (
+                <div className="content-area">
+                    <h2>تنظیمات</h2>
+                    <div className="settings-grid">
+                        <div className="setting-item">
+                            <label className="setting-label">مدل هوش مصنوعی</label>
+                            <select
+                                className="setting-select"
+                                value={settings.model}
+                                onChange={(e) => updateSettings({ model: e.target.value })}
+                            >
+                                {models.map(model => (
+                                    <option key={model.value} value={model.value}>
+                                        {model.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="setting-item">
+                            <label className="setting-label">دما (Creativity): {settings.temperature}</label>
+                            <input
+                                type="range"
+                                min="0"
+                                max="1"
+                                step="0.1"
+                                value={settings.temperature}
+                                onChange={(e) => updateSettings({ temperature: parseFloat(e.target.value) })}
+                                className="setting-input"
+                            />
+                        </div>
+
+                        <div className="setting-item">
+                            <label className="setting-label">درجه خلاقیت در طراحی: {settings.creativity}%</label>
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                value={settings.creativity}
+                                onChange={(e) => updateSettings({ creativity: parseInt(e.target.value) })}
+                                className="setting-input"
+                            />
+                        </div>
+
+                        <div className="setting-item">
+                            <label className="setting-label">شغل‌های پشتیبانی شده</label>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                                {professions.map(profession => (
+                                    <div key={profession} style={{
+                                        padding: '5px 10px',
+                                        background: 'rgba(35, 150, 243, 0.1)',
+                                        borderRadius: '15px',
+                                        fontSize: '0.9em'
+                                    }}>
+                                        {profession}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="setting-item">
+                            <label className="setting-label">تنظیمات پیشرفته</label>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                <label>
+                                    <input type="checkbox" defaultChecked /> نمایش فرمول‌های ریاضی
+                                </label>
+                                <label>
+                                    <input type="checkbox" defaultChecked /> نمایش کدهای برنامه‌نویسی
+                                </label>
+                                <label>
+                                    <input type="checkbox" defaultChecked /> جستجوی خودکار گوگل
+                                </label>
+                                <label>
+                                    <input type="checkbox" defaultChecked /> تولید تصویر خودکار
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Notifications Component
+        function Notifications({ notifications, setNotifications }) {
+            return (
+                <>
+                    {notifications.map(notification => (
+                        <div key={notification.id} className={`notification ${notification.type}`}>
+                            <button
+                                className="notification-close"
+                                onClick={() => setNotifications(prev => prev.filter(n => n.id !== notification.id))}
+                            >
+                                ×
+                            </button>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <i className={`fas ${notification.type === 'error' ? 'fa-exclamation-triangle' : 'fa-check-circle'}`}></i>
+                                <div>
+                                    <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>
+                                        {notification.type === 'error' ? 'خطا' : 'موفقیت'}
+                                    </div>
+                                    <div>{notification.message}</div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </>
+            );
+        }
+
+        // Utility Functions
+        function formatMessage(content) {
+            // Convert markdown-like syntax to HTML
+            return content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>')
+                .replace(/\`(.*?)\`/g, '<code>$1</code>')
+                .replace(/\`\`\`(.*?)\`\`\`/gs, '<div class="code-block">$1</div>');
+        }
+
+        function showExpertSteps(messageId) {
+            // This function would show detailed steps for expert responses
+            console.log('Showing steps for message:', messageId);
+        }
+
+        // Render the App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
